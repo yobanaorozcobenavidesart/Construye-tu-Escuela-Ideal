@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Maqueta Interactiva: Mi Escuela Ideal</title>
+<style>
+  /* Estilo general: fondo negro, Times New Roman, títulos dorados, texto blanco */
+  :root { --gold: #d4af37; --bg: #000; --panel: #111; --accent: #d4af37; }
+  html,body{height:100%;margin:0;font-family:"Times New Roman", Times, serif;background:var(--bg);color:#fff}
+  header{background:linear-gradient(90deg,var(--gold),#ffb84d);color:#000;padding:12px 16px;text-align:center;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px rgba(0,0,0,0.3)}
+  h1{margin:0;font-size:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+  .main{display:flex;flex:1;gap:10px;overflow:hidden;padding:10px;box-sizing:border-box;height:calc(100% - 60px)}
+  /* Sidebar (paleta) */
+  .left{width:320px;min-width:220px;background:var(--panel);border-radius:10px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,0.5);overflow:auto;border:2px solid rgba(212,175,55,0.08);box-sizing:border-box}
+  .left h3{color:var(--gold);margin:8px 0}
+  .palette-item{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:8px;border-radius:8px;background:#151515;cursor:grab;border:1px solid rgba(255,215,0,0.08)}
+  .palette-item .icon{width:46px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .palette-item .meta{font-size:14px;color:#fff}
+  
+  /* Workspace */
+  .center{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;height:100%}
+  .workspace-wrap{flex:1;background:#0b0b0b;border-radius:10px;overflow:auto;padding:12px;border:3px solid rgba(212,175,55,0.06);position:relative}
+ #workspace {
+  width: 100%;
+  max-width: 800px; /* tamaño máximo pequeño */
+  aspect-ratio: 2600 / 1600; /* mantiene proporción */
+  position: relative;
+  background: repeating-linear-gradient(0deg, #0e0e0e 0 40px, #0b0b0b 40px 80px);
+  margin: 12px auto;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+  transform-origin: 0 0;
+}
+
+  /* items (emoji o svg) */
+  .item{position:absolute;touch-action:none;transform-origin:center center;cursor:move;user-select:none;display:flex;align-items:center;justify-content:center;transition:outline 0.2s, box-shadow 0.2s}
+  .item .emoji{font-size:40px;pointer-events:none}
+  .item.selected{outline:3px solid var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,0.3), 0 0 20px rgba(212,175,55,0.5)}
+  /* controles inferiores */
+  .controls{display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel);border-radius:8px;border-top:2px solid rgba(212,175,55,0.06);flex-wrap:wrap}
+  button{background:var(--gold);color:#000;border:none;padding:8px 10px;border-radius:8px;cursor:pointer;transition:transform .12s,background .12s;white-space:nowrap}
+  button:hover{transform:translateY(-3px);background:#ffb84d}
+  .small{font-size:13px;color:#ddd}
+  .panel-section{margin-bottom:10px}
+  label{font-size:13px;color:#ddd;margin-right:6px}
+  input[type=number]{width:80px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:#0c0c0c;color:#fff}
+  input[type=range]{width:140px}
+  /* responsive */
+  @media(max-width:900px){ 
+    .left{width:200px} 
+    #workspace{width:2000px;height:1200px} 
+    .palette-item{font-size:13px} 
+    .controls button {padding: 6px 8px; font-size: 12px}
+  }
+  @media(max-width:768px){ 
+    .main{flex-direction:column; height:auto} 
+    .left{order:2;width:100%;min-width:initial;max-height:220px;overflow:auto} 
+    .center{order:1; height:60vh}
+    .controls {justify-content: center}
+  }
+  @media(max-width:480px){
+    h1 {font-size: 1.2rem}
+    .controls input[type=number] {width: 60px}
+    .controls input[type=range] {width: 100px}
+  }
+  
+  /* Indicador de posición para objetos seleccionados */
+  .position-indicator {
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    color: var(--gold);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  
+  /* Pie de página */
+  footer {
+    background-color: #000;
+    color: #ccc;
+    padding: 30px 20px;
+    font-size: 0.8rem;
+    text-align: center;
+    line-height: 1.5;
+    border-top: 2px solid #ff6f00;
+    margin-top: 40px;
+    font-family: 'Times New Roman', serif;
+  }
+
+  footer strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  footer em {
+    color: #ffa726;
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  footer a {
+    color: #F6BE00;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  footer a:hover {
+    text-decoration: underline;
+  }
+
+  .enlaces-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .enlaces-footer a {
+    white-space: nowrap;
+  }
+
+  .contador-visitas {
+    margin-top: 25px;
+  }
+
+  .contador-visitas img {
+    max-width: 100px;
+    opacity: 0.9;
+  }
+
+  .doi-badge img,
+  .cc-logo img {
+    vertical-align: middle;
+    height: 20px;
+    margin: 0 5px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Construye tu Escuela Ideal 🏫</h1>
+</header>
+
+<div class="app">
+  <div class="main">
+    <aside class="left" id="leftPanel">
+      <h3>Paleta de objetos — Arrastra al área</h3>
+
+      <!-- Categorías: cada .palette-item tiene data-type -->
+      <div class="panel-section">
+        <strong class="small">Aulas y Espacios</strong>
+        <div class="palette-item" data-type="classroom"><div class="icon">🏫</div><div class="meta"><strong>Aula</strong><div class="small">Espacio general</div></div></div>
+        <div class="palette-item" data-type="science"><div class="icon">🔬</div><div class="meta"><strong>Aula Ciencias</strong><div class="small">Laboratorio</div></div></div>
+        <div class="palette-item" data-type="art"><div class="icon">🎨</div><div class="meta"><strong>Aula Arte</strong><div class="small">Taller</div></div></div>
+        <div class="palette-item" data-type="music"><div class="icon">🎵</div><div class="meta"><strong>Aula Música</strong><div class="small">Instrumentos</div></div></div>
+        <div class="palette-item" data-type="computeroom"><div class="icon">💻</div><div class="meta"><strong>Sala de Sistemas</strong><div class="small">Computadores</div></div></div>
+        <div class="palette-item" data-type="library"><div class="icon">📚</div><div class="meta"><strong>Biblioteca</strong><div class="small">Libros</div></div></div>
+        <div class="palette-item" data-type="cafeteria"><div class="icon">🍽️</div><div class="meta"><strong>Comedor</strong><div class="small">Almuerzos</div></div></div>
+      </div>
+
+      <div class="panel-section">
+        <strong class="small">Exteriores</strong>
+        <div class="palette-item" data-type="playground"><div class="icon">🛝</div><div class="meta"><strong>Zona de Juegos</strong></div></div>
+        <div class="palette-item" data-type="court"><div class="icon">🏀</div><div class="meta"><strong>Cancha</strong></div></div>
+        <div class="palette-item" data-type="garden"><div class="icon">🌳</div><div class="meta"><strong>Huerta / Jardín</strong></div></div>
+        <div class="palette-item" data-type="bench"><div class="icon">🪑</div><div class="meta"><strong>Banca</strong></div></div>
+      </div>
+
+      <div class="panel-section">
+        <strong class="small">Baños & Servicios</strong>
+        <div class="palette-item" data-type="bath_inclusive"><div class="icon">🚻</div><div class="meta"><strong>Baño Inclusivo</strong></div></div>
+        <div class="palette-item" data-type="bath_m"><div class="icon">🚹</div><div class="meta"><strong>Baño Hombres</strong></div></div>
+        <div class="palette-item" data-type="bath_f"><div class="icon">🚺</div><div class="meta"><strong>Baño Mujeres</strong></div></div>
+      </div>
+
+      <div class="panel-section">
+        <strong class="small">Infraestructura</strong>
+        <div class="palette-item" data-type="door"><div class="icon">🚪</div><div class="meta"><strong>Puerta</strong></div></div>
+        <div class="palette-item" data-type="window"><div class="icon">🪟</div><div class="meta"><strong>Ventana</strong></div></div>
+        <div class="palette-item" data-type="wall"><div class="icon">🧱</div><div class="meta"><strong>Muro / Pared</strong></div></div>
+        <div class="palette-item" data-type="fence"><div class="icon">🚧</div><div class="meta"><strong>Valla</strong></div></div>
+        <div class="palette-item" data-type="flag"><div class="icon">🎏</div><div class="meta"><strong>Bandera</strong></div></div>
+      </div>
+
+      <div class="panel-section">
+        <strong class="small">Personas y Personal</strong>
+        <div class="palette-item" data-type="student_boy"><div class="icon">👦</div><div class="meta"><strong>Estudiante</strong></div></div>
+        <div class="palette-item" data-type="student_girl"><div class="icon">👧</div><div class="meta"><strong>Estudiante</strong></div></div>
+        <div class="palette-item" data-type="teacher_m"><div class="icon">👨‍🏫</div><div class="meta"><strong>Profesor</strong></div></div>
+        <div class="palette-item" data-type="teacher_f"><div class="icon">👩‍🏫</div><div class="meta"><strong>Profesora</strong></div></div>
+        <div class="palette-item" data-type="nurse"><div class="icon">🧑‍⚕️</div><div class="meta"><strong>Enfermería</strong></div></div>
+        <div class="palette-item" data-type="janitor"><div class="icon">🧹</div><div class="meta"><strong>Personal de limpieza</strong></div></div>
+      </div>
+
+      <div class="panel-section">
+        <strong class="small">Señales y complemento</strong>
+        <div class="palette-item" data-type="sign"><div class="icon">🏷️</div><div class="meta"><strong>Letrero</strong></div></div>
+        <div class="palette-item" data-type="clock"><div class="icon">⏰</div><div class="meta"><strong>Reloj</strong></div></div>
+        <div class="palette-item" data-type="fountain"><div class="icon">🚰</div><div class="meta"><strong>Bebedero</strong></div></div>
+        <div class="palette-item" data-type="bus"><div class="icon">🚌</div><div class="meta"><strong>Bus escolar</strong></div></div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div class="small">Consejo: arrastra desde la paleta, suelta dentro del área para colocar. En móvil toca y mantén para arrastrar (o toca para colocar en el centro visible).</div>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="workspace-wrap" id="workspaceWrap">
+        <div id="workspace" tabindex="0" aria-label="Área de trabajo"></div>
+      </div>
+
+      <!-- Panel de controles: posición, rotación, escala, acciones -->
+      <div class="controls" id="controls">
+        <label class="small">X</label><input id="posX" type="number" />
+        <label class="small">Y</label><input id="posY" type="number" />
+        <label class="small">Rot</label><input id="rot" type="range" min="0" max="360" value="0" />
+        <span id="rotVal" class="small">0°</span>
+        <label class="small">Escala</label><input id="scale" type="range" min="0.4" max="2.2" step="0.01" value="1" />
+        <span id="scaleVal" class="small">1.00x</span>
+
+        <button id="bringFront" title="Traer adelante">Traer</button>
+        <button id="deleteBtn" title="Eliminar">Eliminar</button>
+        <button id="zoomIn" title="Zoom +">Zoom +</button>
+        <button id="zoomOut" title="Zoom -">Zoom -</button>
+        <button id="centerView" title="Centrar vista">Centrar</button>
+        <button id="saveBtn" title="Guardar">Guardar</button>
+        <button id="loadBtn" title="Cargar">Cargar</button>
+        <button id="exportBtn" title="Exportar PNG">Exportar PNG</button>
+        <div style="margin-left:8px" class="small">Selecciona un objeto para editar sus valores.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  © 2024-2025 — Herramientas del Proyecto de Investigación: <strong>*Emociones en el Aula*</strong><br>
+  Propuesta educativa y cultural creada por <strong>Yobana Orozco Benavides</strong>, Escritora | Docente | Gestora de proyectos artísticos y pedagógicos<br><br>
+  
+  Licencia: 
+  <em>Creative Commons Atribución-NoComercial 4.0 Internacional (CC BY-NC 4.0)</em>
+  <span class="cc-logo">
+    <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">
+      <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC Logo">
+    </a>
+  </span>
+  <br>
+  Uso libre con fines educativos — <strong>prohibido uso comercial</strong><br><br>
+
+  Más información de la autora: 
+  <a href="https://yobanaorozcoartista.bio.link/" target="_blank" rel="noopener">yobanaorozcoartista.bio.link</a>
+
+  <div class="enlaces-footer">
+    <a href="https://orcid.org/0009-0002-9253-6429" target="_blank">ORCID</a>
+    <a href="https://www.webofscience.com/wos/?mode=Nextgen&path=%2Fwos%2Fauthor%2Frecord%2FLLM-9647-2024&IsProductCode=Yes&Init=Yes&DestApp=UA&Func=Frame&action=transfer&SrcApp=CR&SID=USW2EC0AFFb0eJYIUmqxKCgZWIVbn" target="_blank">Web of Science</a>
+    <a href="https://account.ncbi.nlm.nih.gov/?back_url=https%3A%2F%2Fwww.ncbi.nlm.nih.gov%2Fmyncbi%2F" target="_blank">NCBI</a>
+    <a href="https://es.slideshare.net/YOBANAOROZCO" target="_blank">SlideShare</a>
+    <a href="https://hq.ssrn.com/login/authentication.cfm?rectype=edit&perinf=y&partid=7786766" target="_blank">SSRN</a>
+    <a href="https://www.researchgate.net/" target="_blank">ResearchGate</a>
+    <a href="https://siise.bibliotecanacional.gov.co/siise/Login?ReturnUrl=%2fsiise%2fSeleccionAdquisiciones%2fSolicitudISSN%2fIndex" target="_blank">SIISE</a>
+    <a href="https://scientificrc.org/index.php/src/login?source=%2Findex.php%2Fsrc%2Fsubmission%2Fwizard" target="_blank">Scientific RC</a>
+    <a href="https://www.openaire.eu/annual-reports" target="_blank">OpenAIRE</a>
+    <a href="https://zenodo.org/" target="_blank">Zenodo</a>
+    <a href="https://sso.anii.org.uy/oxauth/login.htm" target="_blank">ANII</a>
+    <a href="https://rizoma.conahcyt.mx/acerca-de-mi/mi-perfil" target="_blank">Rizoma CONAHCYT</a>
+    <a href="https://papersubmission.scirp.org/paper/showAddPaper" target="_blank">SCIRP Submission</a>
+    <a href="https://utolima.academia.edu/YOBANAOROZCOBENAVIDES" target="_blank">Academia.edu</a>
+    <a href="https://www.studocu.com/co/user/yobana-orozco-benavides/15382735?origin=user-menu" target="_blank">Studocu</a>
+    <a href="https://www.calameo.com/accounts/7997056" target="_blank">Calameo</a>
+    <a href="https://www.amazon.com.mx/stores/YOBANA-OROZCO-BENAVIDES/author/B0CZG5RS1T?ref=ap_rdr&isDramIntegrated=true&shoppingPortalEnabled=true" target="_blank">Amazon</a>
+  </div>
+</footer>
+
+<!-- html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+/* ------------------------------
+  Datos: plantillas (emoji / mini SVG)
+   - cada tipo devuelve un nodo .item sin posicion (la posicion se setea en addItem)
+   - usamos emoji para rapidez y compatibilidad
+---------------------------------*/
+const templates = {
+  classroom: '<div class="item" data-type="classroom"><span class="emoji">🏫</span></div>',
+  science:   '<div class="item" data-type="science"><span class="emoji">🔬</span></div>',
+  art:       '<div class="item" data-type="art"><span class="emoji">🎨</span></div>',
+  music:     '<div class="item" data-type="music"><span class="emoji">🎵</span></div>',
+  computeroom:'<div class="item" data-type="computeroom"><span class="emoji">💻</span></div>',
+  library:   '<div class="item" data-type="library"><span class="emoji">📚</span></div>',
+  cafeteria: '<div class="item" data-type="cafeteria"><span class="emoji">🍽️</span></div>',
+
+  playground:'<div class="item" data-type="playground"><span class="emoji">🛝</span></div>',
+  court:     '<div class="item" data-type="court"><span class="emoji">🏀</span></div>',
+  garden:    '<div class="item" data-type="garden"><span class="emoji">🌳</span></div>',
+  bench:     '<div class="item" data-type="bench"><span class="emoji">🪑</span></div>',
+
+  bath_inclusive:'<div class="item" data-type="bath_inclusive"><span class="emoji">🚻</span></div>',
+  bath_m:     '<div class="item" data-type="bath_m"><span class="emoji">🚹</span></div>',
+  bath_f:     '<div class="item" data-type="bath_f"><span class="emoji">🚺</span></div>',
+
+  door:      '<div class="item" data-type="door"><span class="emoji">🚪</span></div>',
+  window:    '<div class="item" data-type="window"><span class="emoji">🪟</span></div>',
+  wall:      '<div class="item" data-type="wall"><span class="emoji">🧱</span></div>',
+  fence:     '<div class="item" data-type="fence"><span class="emoji">🚧</span></div>',
+  flag:      '<div class="item" data-type="flag"><span class="emoji">🎏</span></div>',
+
+  student_boy:'<div class="item" data-type="student_boy"><span class="emoji">👦</span></div>',
+  student_girl:'<div class="item" data-type="student_girl"><span class="emoji">👧</span></div>',
+  teacher_m: '<div class="item" data-type="teacher_m"><span class="emoji">👨‍🏫</span></div>',
+  teacher_f: '<div class="item" data-type="teacher_f"><span class="emoji">👩‍🏫</span></div>',
+  nurse:     '<div class="item" data-type="nurse"><span class="emoji">🧑‍⚕️</span></div>',
+  janitor:   '<div class="item" data-type="janitor"><span class="emoji">🧹</span></div>',
+
+  sign:      '<div class="item" data-type="sign"><span class="emoji">🏷️</span></div>',
+  clock:     '<div class="item" data-type="clock"><span class="emoji">⏰</span></div>',
+  fountain:  '<div class="item" data-type="fountain"><span class="emoji">🚰</span></div>',
+  bus:       '<div class="item" data-type="bus"><span class="emoji">🚌</span></div>'
+};
+
+/* ------------------------------
+  Elementos DOM y estado
+---------------------------------*/
+const palette = document.getElementById('leftPanel');
+const workspace = document.getElementById('workspace');
+const workspaceWrap = document.getElementById('workspaceWrap');
+const saveKey = 'escuela_design_v1';
+
+let draggedType = null;
+let zIndexCounter = 10;
+let selected = null;
+let scale = 1; // zoom
+let positionIndicator = null;
+
+/* ------------------------------
+  Función para añadir un item al workspace
+---------------------------------*/
+function addItem(type, x = 100, y = 100, rot = 0, sc = 1, z = null) {
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = templates[type] || `<div class="item" data-type="${type}"><span class="emoji">❓</span></div>`;
+  const node = wrapper.firstElementChild;
+  node.style.left = (x) + 'px';
+  node.style.top = (y) + 'px';
+  node.style.zIndex = z ? z : ++zIndexCounter;
+  node.dataset.rot = rot;
+  node.dataset.scale = sc;
+  node.style.transform = `rotate(${rot}deg) scale(${sc})`;
+  makeInteractive(node);
+  workspace.appendChild(node);
+  selectItem(node);
+  return node;
+}
+
+/* ------------------------------
+  Arrastrar desde la paleta (preview + soltar)
+  - Versión mejorada para un arrastre más preciso
+---------------------------------*/
+palette.querySelectorAll('.palette-item').forEach(p => {
+  // Click rápido: agrega en el centro visible
+  p.addEventListener('click', (ev) => {
+    const cx = workspaceWrap.scrollLeft + workspaceWrap.clientWidth/2;
+    const cy = workspaceWrap.scrollTop + workspaceWrap.clientHeight/2;
+    const left = Math.max(10, cx / Math.max(scale,1) - 40);
+    const top = Math.max(10, cy / Math.max(scale,1) - 40);
+    addItem(p.dataset.type, left, top);
+  });
+
+  // Mousedown => preview seguir mouse
+  p.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    draggedType = p.dataset.type;
+    
+    // Crear preview transparente
+    const previewWrap = document.createElement('div');
+    previewWrap.style.position = 'fixed';
+    previewWrap.style.pointerEvents = 'none';
+    previewWrap.style.zIndex = 99999;
+    previewWrap.style.opacity = '0.7';
+    previewWrap.innerHTML = templates[draggedType] || `<div class="item"><span class="emoji">❓</span></div>`;
+    previewWrap.style.transform = 'scale(0.9)';
+    document.body.appendChild(previewWrap);
+
+    // Función para mover el preview
+    function move(ev) {
+      previewWrap.style.left = (ev.clientX + 12) + 'px';
+      previewWrap.style.top = (ev.clientY + 12) + 'px';
+    }
+    
+    move(e);
+    window.addEventListener('mousemove', move);
+
+    // Función para soltar el objeto
+    function up(ev) {
+      window.removeEventListener('mousemove', move);
+      previewWrap.remove();
+      
+      const rect = workspace.getBoundingClientRect();
+      if (ev.clientX > rect.left && ev.clientX < rect.right && 
+          ev.clientY > rect.top && ev.clientY < rect.bottom) {
+        // Calcular coordenada dentro del workspace (considerando scroll y zoom)
+        const localX = (ev.clientX - rect.left + workspaceWrap.scrollLeft) / Math.max(scale,1);
+        const localY = (ev.clientY - rect.top + workspaceWrap.scrollTop) / Math.max(scale,1);
+        
+        // Crear el objeto en la posición exacta donde se soltó
+        const newItem = addItem(draggedType, Math.round(localX) - 30, Math.round(localY) - 30);
+        
+        // Seleccionar el nuevo objeto y permitir moverlo inmediatamente
+        selectItem(newItem);
+        startDrag({...ev, currentTarget: newItem});
+      }
+      
+      draggedType = null;
+      window.removeEventListener('mouseup', up);
+    }
+    
+    window.addEventListener('mouseup', up);
+  });
+  
+  // Touchstart para móviles
+  p.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    // Comportamiento: en touch agregamos en el centro visible
+    const cx = workspaceWrap.scrollLeft + workspaceWrap.clientWidth/2;
+    const cy = workspaceWrap.scrollTop + workspaceWrap.clientHeight/2;
+    const left = Math.max(10, cx / Math.max(scale,1) - 40);
+    const top = Math.max(10, cy / Math.max(scale,1) - 40);
+    const newItem = addItem(p.dataset.type, left, top);
+    selectItem(newItem);
+  }, {passive: false});
+});
+
+/* ------------------------------
+  Hacer cada nodo interactivo: mover, seleccionar, doble click, touch
+---------------------------------*/
+function makeInteractive(node) {
+  node.classList.add('item');
+
+  // Mouse & touch drag
+  node.addEventListener('mousedown', startDrag);
+  node.addEventListener('touchstart', startDrag, {passive: false});
+
+  // Click para seleccionar
+  node.addEventListener('click', (e) => { 
+    e.stopPropagation(); 
+    selectItem(node); 
+  });
+
+  // Doble click para eliminar
+  node.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    if(confirm('¿Eliminar este objeto?')) { 
+      node.remove(); 
+      if (positionIndicator) positionIndicator.remove();
+      positionIndicator = null;
+      selectItem(null); 
+    }
+  });
+}
+
+let dragInfo = null;
+function startDrag(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  
+  const isTouch = e.type === 'touchstart';
+  const ev = isTouch ? e.touches[0] : e;
+  const node = e.currentTarget;
+
+  // Seleccionar el objeto al comenzar a arrastrar
+  selectItem(node);
+  node.style.zIndex = ++zIndexCounter;
+
+  const rect = workspace.getBoundingClientRect();
+  // Coordenada inicial en espacio del workspace (no transformado)
+  const startX = (ev.clientX - rect.left + workspaceWrap.scrollLeft) / Math.max(scale,1);
+  const startY = (ev.clientY - rect.top + workspaceWrap.scrollTop) / Math.max(scale,1);
+  const origX = parseFloat(node.style.left);
+  const origY = parseFloat(node.style.top);
+
+  dragInfo = { node, startX, startY, origX, origY };
+
+  function onMove(moveEvent) {
+    const mev = moveEvent.type.startsWith('touch') ? moveEvent.touches[0] : moveEvent;
+    const rect2 = workspace.getBoundingClientRect();
+    const curX = (mev.clientX - rect2.left + workspaceWrap.scrollLeft) / Math.max(scale,1);
+    const curY = (mev.clientY - rect2.top + workspaceWrap.scrollTop) / Math.max(scale,1);
+    const dx = curX - dragInfo.startX;
+    const dy = curY - dragInfo.startY;
+    
+    // Calcular nueva posición
+    let nx = dragInfo.origX + dx;
+    let ny = dragInfo.origY + dy;
+    
+    // Límites simples dentro del workspace
+    nx = Math.max(0, Math.min(workspace.offsetWidth - 20, nx));
+    ny = Math.max(0, Math.min(workspace.offsetHeight - 20, ny));
+    
+    // Aplicar nueva posición
+    dragInfo.node.style.left = nx + 'px';
+    dragInfo.node.style.top = ny + 'px';
+    
+    // Actualizar controles e indicador de posición
+    updateControlsFromSelected();
+    updatePositionIndicator();
+  }
+
+  function onUp() {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+    window.removeEventListener('touchmove', onMove);
+    window.removeEventListener('touchend', onUp);
+    dragInfo = null;
+  }
+
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+  window.addEventListener('touchmove', onMove, {passive: false});
+  window.addEventListener('touchend', onUp);
+}
+
+/* ------------------------------
+  Selección y panel de controles
+---------------------------------*/
+const posX = document.getElementById('posX');
+const posY = document.getElementById('posY');
+const rot = document.getElementById('rot');
+const rotVal = document.getElementById('rotVal');
+const scaleRange = document.getElementById('scale');
+const scaleVal = document.getElementById('scaleVal');
+const bringFront = document.getElementById('bringFront');
+const deleteBtn = document.getElementById('deleteBtn');
+
+function updatePositionIndicator() {
+  if (!selected || !positionIndicator) return;
+  
+  const x = parseFloat(selected.style.left);
+  const y = parseFloat(selected.style.top);
+  positionIndicator.textContent = `X: ${Math.round(x)}, Y: ${Math.round(y)}`;
+  positionIndicator.style.left = `${x}px`;
+  positionIndicator.style.top = `${y + 50}px`;
+}
+
+function selectItem(node) {
+  if(selected) {
+    selected.classList.remove('selected');
+    if (positionIndicator) {
+      positionIndicator.remove();
+      positionIndicator = null;
+    }
+  }
+  
+  selected = node;
+  
+  if(node) {
+    node.classList.add('selected');
+    posX.value = Math.round(parseFloat(node.style.left));
+    posY.value = Math.round(parseFloat(node.style.top));
+    rot.value = node.dataset.rot || 0; 
+    rotVal.textContent = (node.dataset.rot||0)+'°';
+    scaleRange.value = node.dataset.scale || 1; 
+    scaleVal.textContent = parseFloat(node.dataset.scale||1).toFixed(2)+'x';
+    
+    // Crear indicador de posición si no existe
+    if (!positionIndicator) {
+      positionIndicator = document.createElement('div');
+      positionIndicator.className = 'position-indicator';
+      workspace.appendChild(positionIndicator);
+    }
+    
+    updatePositionIndicator();
+  } else {
+    posX.value = ''; 
+    posY.value = ''; 
+    rot.value = 0; 
+    rotVal.textContent='0°'; 
+    scaleRange.value=1; 
+    scaleVal.textContent='1.00x';
+  }
+}
+
+function updateControlsFromSelected() {
+  if (selected) {
+    posX.value = Math.round(parseFloat(selected.style.left));
+    posY.value = Math.round(parseFloat(selected.style.top));
+    updatePositionIndicator();
+  }
+}
+
+// Click en workspace deselecciona
+workspace.addEventListener('click', ()=> selectItem(null));
+
+// Controles: editar propiedades del seleccionado
+posX.addEventListener('change', ()=> { 
+  if(selected) {
+    selected.style.left = (parseFloat(posX.value)||0) + 'px'; 
+    updatePositionIndicator();
+  } 
+});
+
+posY.addEventListener('change', ()=> { 
+  if(selected) {
+    selected.style.top = (parseFloat(posY.value)||0) + 'px'; 
+    updatePositionIndicator();
+  } 
+});
+
+rot.addEventListener('input', ()=> { 
+  if(selected) {
+    selected.dataset.rot = rot.value; 
+    selected.style.transform = `rotate(${rot.value}deg) scale(${selected.dataset.scale||1})`; 
+    rotVal.textContent = rot.value+'°'; 
+  }
+});
+
+scaleRange.addEventListener('input', ()=> { 
+  if(selected) {
+    selected.dataset.scale = scaleRange.value; 
+    selected.style.transform = `rotate(${selected.dataset.rot||0}deg) scale(${scaleRange.value})`; 
+    scaleVal.textContent = parseFloat(scaleRange.value).toFixed(2)+'x'; 
+  }
+});
+
+bringFront.addEventListener('click', ()=> { 
+  if(selected) {
+    selected.style.zIndex = ++zIndexCounter; 
+    updatePositionIndicator();
+  } 
+});
+
+deleteBtn.addEventListener('click', ()=> { 
+  if(selected) {
+    selected.remove(); 
+    if (positionIndicator) positionIndicator.remove();
+    positionIndicator = null;
+    selectItem(null); 
+  }
+});
+
+/* ------------------------------
+  Guardar / Cargar (localStorage)
+---------------------------------*/
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  const items = Array.from(workspace.querySelectorAll('.item')).map(n => ({
+    type: n.dataset.type || 'unknown',
+    left: parseFloat(n.style.left),
+    top: parseFloat(n.style.top),
+    rot: n.dataset.rot || 0,
+    scale: n.dataset.scale || 1,
+    z: parseInt(n.style.zIndex) || 0
+  }));
+  const data = { items, w: workspace.offsetWidth, h: workspace.offsetHeight, savedAt: Date.now() };
+  localStorage.setItem(saveKey, JSON.stringify(data));
+  alert('Diseño guardado en este navegador.');
+});
+
+document.getElementById('loadBtn').addEventListener('click', ()=>{
+  const raw = localStorage.getItem(saveKey);
+  if(!raw){ alert('No hay diseño guardado.'); return; }
+  const parsed = JSON.parse(raw);
+  workspace.innerHTML = '';
+  parsed.items.forEach(it => { addItem(it.type, it.left, it.top, it.rot, it.scale, it.z); });
+  alert('Diseño cargado.');
+});
+
+/* ------------------------------
+  Zoom, centrar, exportar
+---------------------------------*/
+function applyScale() {
+  workspace.style.transform = `scale(${scale})`;
+  // Ajustar la posición scroll para no perder el foco
+  if (selected) {
+    updatePositionIndicator();
+  }
+}
+
+document.getElementById('zoomIn').addEventListener('click', ()=> { 
+  scale = Math.min(2.5, +(scale + 0.1).toFixed(2)); 
+  applyScale(); 
+});
+
+document.getElementById('zoomOut').addEventListener('click', ()=> { 
+  scale = Math.max(0.4, +(scale - 0.1).toFixed(2)); 
+  applyScale(); 
+});
+
+document.getElementById('centerView').addEventListener('click', ()=>{
+  const container = workspaceWrap;
+  container.scrollLeft = (workspace.offsetWidth - container.clientWidth) / 2;
+  container.scrollTop = (workspace.offsetHeight - container.clientHeight) / 2;
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  // Temporariamente resetear transform para capturar en tamaño real
+  const prevTransform = workspace.style.transform;
+  workspace.style.transform = 'scale(1)';
+  if (positionIndicator) positionIndicator.style.display = 'none';
+  
+  html2canvas(workspace, {backgroundColor: '#000', scale: 2}).then(canvas=>{
+    const link = document.createElement('a');
+    link.download = 'mi_escuela_ideal.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    // Restaurar
+    workspace.style.transform = prevTransform;
+    if (positionIndicator) positionIndicator.style.display = 'block';
+    applyScale();
+  }).catch(err=>{
+    workspace.style.transform = prevTransform;
+    if (positionIndicator) positionIndicator.style.display = 'block';
+    applyScale();
+    alert('Error al exportar: ' + err);
+  });
+});
+
+/* ------------------------------
+  Inicio: centrar vista
+---------------------------------*/
+window.addEventListener('load', ()=>{ 
+  document.getElementById('centerView').click(); 
+  // Asegurar que el header sea visible
+  document.querySelector('header').style.position = 'sticky';
+});
+
+/* ------------------------------
+  Atajos: Suprimir seleccion, guardar (Ctrl/Cmd+S)
+---------------------------------*/
+window.addEventListener('keydown', (e)=>{
+  if(e.key === 'Delete' && selected){ 
+    selected.remove(); 
+    if (positionIndicator) positionIndicator.remove();
+    positionIndicator = null;
+    selectItem(null); 
+  }
+  if(e.key.toLowerCase() === 's' && (e.ctrlKey || e.metaKey)){ 
+    e.preventDefault(); 
+    document.getElementById('saveBtn').click(); 
+  }
+});
+
+// Ajustar el workspace cuando cambia el tamaño de la ventana
+window.addEventListener('resize', () => {
+  if (selected) {
+    updatePositionIndicator();
+  }
+});
+</script>
+</body>
+</html>
